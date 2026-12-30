@@ -58,7 +58,7 @@ const squashOf = (date) => {
 
 function draw() {
   const longest = Math.max(10, ...week.dates.map((date) => week.load(date)));
-  $("garden").style.setProperty("--hour", `${Math.min(24, 320 / longest)}px`);
+  $("garden").style.setProperty("--hour", `${Math.min(24, (innerHeight <= 820 && innerWidth > 1000 ? 235 : 320) / longest)}px`);
   $("days").replaceChildren(...week.dates.map(drawDay));
   $("sample").hidden = !isSample;
   $("undo").disabled = !before;
@@ -121,6 +121,7 @@ function drawBox(box) {
   node.type = "button";
   node.dataset.id = box.id;
   node.style.setProperty("--hours", box.hours);
+  if (box.name.length > 12) node.style.setProperty("--least", "44px");
   node.append(make("span", "name", box.name), make("span", "hours", h(box.hours)));
   if (box.throws > 1) node.append(make("span", "throws", `thrown ×${box.throws}`));
   node.setAttribute("aria-label", `${box.name}, ${box.hours} hours${box.fixed ? ", can't move" : `, due ${dayName(box.due)}`}`);
@@ -268,6 +269,7 @@ async function throwBox(id, date) {
 }
 
 async function argue() {
+  $("garden").scrollIntoView({ block: "end", behavior: calmMotion ? "auto" : "smooth" });
   if (busy) return;
   busy = true;
   hush();
