@@ -135,8 +135,13 @@ function drawBox(box) {
   node.dataset.id = box.id;
   node.style.setProperty("--hours", box.hours);
   if (box.name.length > 12) node.style.setProperty("--least", "44px");
-  node.append(make("span", "name", box.name), make("span", "hours", h(box.hours)));
-  if (box.throws > 1) node.append(make("span", "throws", `thrown ×${box.throws}`));
+  const side = make("span", "hours", h(box.hours));
+  if (box.throws > 1) {
+    const count = make("span", "throws", `×${box.throws}`);
+    count.title = `Thrown ${box.throws} times`;
+    side.append(count);
+  }
+  node.append(make("span", "name", box.name), side);
   node.setAttribute("aria-label", `${box.name}, ${box.hours} ${box.hours === 1 ? "hour" : "hours"}${box.fixed ? ", can't move" : box.due < week.today ? ", late" : `, due ${dayName(box.due)}`}`);
   node.addEventListener("pointerdown", (event) => startDrag(event, box));
   node.addEventListener("click", () => { if (!node.dataset.dragged) showBox(box.id); });
@@ -264,8 +269,10 @@ async function throwBox(id, date) {
   } else if (reply.answer === "no") {
     await bounce(id, date);
     shout(date, "NOPE");
-    say(date, reply.line);
-    tell(`${dayName(date)} said no.`);
+    const news = `${dayName(date)} said no.`;
+    tell(news);
+    await wait(750);
+    if ($("status").textContent === news && !busy) say(date, reply.line); // unless something else happened meanwhile
   } else {
     say(date, reply.line, [
       ["Deal", async () => {
