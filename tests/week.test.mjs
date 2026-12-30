@@ -23,7 +23,7 @@ test("the sample week starts broken and the seven can fix it", () => {
   assert.equal(total(week), before);
 });
 
-test("arguing never loses hours, breaks a deadline or moves a nailed box, in 3,000 random weeks", () => {
+test("arguing never loses hours, breaks a deadline or moves a bolted box, in 3,000 random weeks", () => {
   let seed = 7;
   const random = (count) => (seed = (seed * 48271) % 2147483647) % count;
   for (let round = 0; round < 3000; round += 1) {
@@ -34,15 +34,15 @@ test("arguing never loses hours, breaks a deadline or moves a nailed box, in 3,0
       week.add({ name: `Job ${index}`, hours: 0.5 + random(12) / 2, date: week.dates[from], due: week.dates[from + random(7 - from)], fixed });
     }
     const before = total(week);
-    const nailed = week.boxes.filter((box) => box.fixed).map((box) => box.id + box.date + box.hours).join();
+    const bolted = week.boxes.filter((box) => box.fixed).map((box) => box.id + box.date + box.hours).join();
     argue(week);
     assert.ok(Math.abs(total(week) - before) < 1e-9);
-    assert.equal(week.boxes.filter((box) => box.fixed).map((box) => box.id + box.date + box.hours).join(), nailed);
+    assert.equal(week.boxes.filter((box) => box.fixed).map((box) => box.id + box.date + box.hours).join(), bolted);
     for (const box of week.boxes) assert.ok(box.date <= box.due && box.hours > 0);
   }
 });
 
-test("a day refuses a box after its deadline and a box that is nailed down", () => {
+test("a day refuses a box after its deadline and a box that is bolted down", () => {
   const week = new Week(MONDAY);
   const { box } = week.add({ name: "Essay", hours: 2, date: MONDAY, due: plusDays(MONDAY, 1) });
   const shift = week.add({ name: "Shift", hours: 5, date: MONDAY, fixed: true }).box;
@@ -79,4 +79,15 @@ test("a weekly shift comes back once each week", () => {
     assert.equal(shifts.length, 1);
     assert.equal(dayName(shifts[0].date), "Friday");
   }
+});
+
+test("a full day never takes a box, even the fourth time it is thrown", () => {
+  const week = new Week(MONDAY);
+  const { box } = week.add({ name: "Essay", hours: 4, date: MONDAY, due: plusDays(MONDAY, 6) });
+  box.throws = 3;
+  const tuesday = plusDays(MONDAY, 1);
+  week.add({ name: "Shift", hours: 8, date: tuesday, fixed: true });
+  const reply = week.ask(box.id, tuesday);
+  assert.equal(reply.answer, "no");
+  assert.doesNotMatch(reply.line, /1 boxes/);
 });
