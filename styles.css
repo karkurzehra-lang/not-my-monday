@@ -39,8 +39,8 @@ canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; pointe
 .box:hover { filter: brightness(1.12); }
 .paint1 { --c: #ff6fb5; --hi: #ffc0df; --lo: #b32a72; } .paint2 { --c: #3fd8e8; --hi: #b6f7ff; --lo: #1580a8; } .paint3 { --c: #7be05f; --hi: #cdfbb5; --lo: #2f8f45; }
 .box .name { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: break-word; }
-.box .hours { white-space: nowrap; }
-.box .throws { position: absolute; right: 7px; bottom: 6px; font-size: 1rem; background: var(--ink); color: var(--sun); padding: 1px 4px; }
+.box .hours { white-space: nowrap; display: grid; gap: 2px; justify-items: end; }
+.box .throws { font-size: 1rem; line-height: 1; background: var(--ink); color: var(--sun); padding: 1px 4px; }
 .box.fixed { --c: #57608f; --hi: #97a2d6; --lo: #2b3160; color: #fff; background-image: repeating-linear-gradient(135deg, #0000 0 9px, #ffffff14 0 18px); }
 .box.fixed::before { content: ""; position: absolute; left: 9px; top: 9px; width: 4px; height: 4px; background: #d6dcff; box-shadow: calc(138px - 45px) 0 #d6dcff; }
 .box.lifted { opacity: .3; }
