@@ -80,6 +80,7 @@ dialog form, #box-move { display: grid; gap: 14px; } #box-move { margin-top: 12p
 dialog label { display: grid; gap: 5px; min-width: 0; }
 dialog input:not([type=radio], [type=checkbox]), select { width: 100%; min-width: 0; border: 3px solid var(--ink); border-radius: 0; padding: 9px 11px; background: #fff; color: var(--ink); }
 .pair { display: grid; grid-template-columns: 2fr 5fr; gap: 12px; align-items: end; }
+#box-move .pair { grid-template-columns: 1fr auto; }
 fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; } legend { margin-bottom: 6px; padding: 0; }
 .pick { display: flex; align-items: center; gap: 10px; } .pick input { width: 20px; height: 20px; accent-color: var(--pink); }
 #add-say { color: #ffb3c4; } #add-say:empty { display: none; }
