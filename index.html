@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not My Monday</title>
+<meta name="description" content="Every day of your week is a different you. Throw work over the wall, and tomorrow's you can say no.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="js/page.js"></script>
+</head>
+<body>
+<header>
+  <h1><span>Not my</span> <span>Monday</span></h1>
+  <p>Every day of the week is a different you. Throw your work over the wall, and tomorrow's you is allowed to say no.</p>
+</header>
+<main>
+  <div class="bar">
+    <button id="argue" class="big" type="button">Let them argue</button>
+    <button id="add" type="button">Add a box</button>
+    <button id="undo" type="button">Undo</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <p id="status" role="status">Drag a box to another day, or tap it. Steel ones are bolted down.</p>
+    <p id="sample" class="sample">This is an invented student's week. <button id="fresh" type="button">Start my own week</button></p>
+  </div>
+  <div id="garden" class="garden" tabindex="0" role="group" aria-label="Seven days, starting today">
+    <div id="world" class="world"><canvas id="back" aria-hidden="true"></canvas><div id="days" class="days"></div><canvas id="front" aria-hidden="true"></canvas></div>
+  </div>
+  <div class="after">
+    <p>When it works, take the plan with you.</p>
+    <button id="calendar" type="button">Put it in my calendar</button>
+    <button id="copy" type="button">Copy as text</button>
+  </div>
+</main>
+<footer>
+  <p>The numbers under each day are how many hours that day's you can carry, shifts and classes included. Change them to fit your life. Your week stays in this browser and goes nowhere else.</p>
+</footer>
+
+<dialog id="box-dialog" aria-labelledby="box-name">
+  <h2 id="box-name"></h2>
+  <p id="box-about"></p>
+  <button id="box-done" class="big" type="button">Done!</button>
+  <div id="box-move">
+    <button id="box-tomorrow" type="button"></button>
+    <div class="pair"><label>Another day<select id="box-day"></select></label><button id="box-throw" type="button">Throw</button></div>
+  </div>
+  <div class="ends"><button id="box-remove" class="quiet" type="button">Remove the box</button><button class="quiet" type="button" data-close>Close</button></div>
+</dialog>
+
+<dialog id="add-dialog" aria-labelledby="add-title">
+  <form id="add-form">
+    <h2 id="add-title">What's in the box?</h2>
+    <label>Name<input name="name" maxlength="40" required autocomplete="off" placeholder="Marketing essay"></label>
+    <div class="pair">
+      <label>Hours<input name="hours" type="number" min="0.5" max="12" step="0.5" value="2" required></label>
+      <label>Day<select name="date" id="add-date"></select></label>
+    </div>
+    <fieldset><legend>Can it move?</legend>
+      <label class="pick"><input type="radio" name="kind" value="free" checked>Yes, until it's due</label>
+      <label class="pick"><input type="radio" name="kind" value="fixed">No, it's a shift or a class</label>
+    </fieldset>
+    <label id="due-row">Due<select name="due" id="add-due"></select></label>
+    <label id="weekly-row" class="pick"><input type="checkbox" name="weekly">Every week</label>
+    <p id="add-say" role="alert"></p>
+    <div class="ends"><button class="big" type="submit">Drop it in</button><button class="quiet" type="button" data-close>Close</button></div>
+  </form>
+</dialog>
+</body>
+</html>
