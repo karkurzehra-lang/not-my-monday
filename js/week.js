@@ -137,9 +137,10 @@ export class Week {
     const name = dayName(date);
     if (!box || box.date === date) return { answer: "no", line: "That's already mine." };
     if (box.fixed) return { answer: "no", line: "That's bolted down. It stays where it is." };
+    if (box.due < this.today) return { answer: "no", line: "It's already late. Today keeps it." };
     if (date > box.due) return { answer: "no", line: `It's due ${dayName(box.due)}. I'm ${name}. Read the label.` };
     const later = date > box.date;
-    if (later && box.throws >= MANY_THROWS && box.hours > 1) {
+    if (later && box.throws >= MANY_THROWS && box.hours > 1 && this.room(date) >= box.hours - 1) {
       return {
         answer: "deal", line: `Throw number ${box.throws + 1}. I'll take it if ${this.nameFor(box.date)} does the first hour.`,
         deal: { kind: "firstHour", id, date },
@@ -167,7 +168,7 @@ export class Week {
 
   noLine(date) {
     const boxes = this.on(date).filter((box) => !box.done).length;
-    const lines = [`I already have ${boxes} boxes. No.`, "Look at my knees. No.", "Not my problem. Not my day.", "Ask Sunday. Sunday owes me."];
+    const lines = [boxes > 1 ? `I already have ${boxes} boxes. No.` : "I only have two hands. No.", "Look at my knees. No.", "Not my problem. Not my day.", "Ask Sunday. Sunday owes me."];
     const day = dateOf(date).getDay();
     return day === 0 ? "I'm Sunday. I'm asleep. No." : lines[(day + boxes) % lines.length];
   }
@@ -280,7 +281,7 @@ export class Week {
       const boxes = this.on(date).filter((box) => !box.done);
       if (!boxes.length) return [];
       return [
-        "BEGIN:VEVENT", `UID:${flat(date)}-${stamp}@not-my-monday`, `DTSTAMP:${stamp}`,
+        "BEGIN:VEVENT", `UID:${flat(date)}@not-my-monday`, `DTSTAMP:${stamp}`,
         `DTSTART;VALUE=DATE:${flat(date)}`, `DTEND;VALUE=DATE:${flat(plusDays(date, 1))}`,
         `SUMMARY:${safe(boxes.map((box) => `${box.name} ${box.hours}h`).join(", "))}`, "END:VEVENT",
       ];

@@ -32,7 +32,12 @@ function load() {
     saved = JSON.parse(localStorage.getItem(KEY));
   } catch { /* private window: the week lives until the tab closes */ }
   isSample = !saved?.week;
-  week = saved?.week ? new Week(today, saved.week) : sampleWeek(today);
+  try {
+    week = saved?.week ? new Week(today, saved.week) : sampleWeek(today);
+  } catch { // the saved copy is damaged
+    isSample = true;
+    week = sampleWeek(today);
+  }
 }
 
 function save() {
@@ -40,6 +45,12 @@ function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify({ week }));
   } catch { /* the page still works without it */ }
+}
+
+/** While the seven argue, nobody else may touch the week. */
+function setBusy(state) {
+  busy = state;
+  for (const id of ["add", "fresh"]) $(id).disabled = state;
 }
 
 /** Change the week, remember how it was, and fly every box that moved. */
@@ -61,7 +72,7 @@ function draw() {
   $("garden").style.setProperty("--hour", `${Math.min(24, (innerHeight <= 820 && innerWidth > 1000 ? 235 : 320) / longest)}px`);
   $("days").replaceChildren(...week.dates.map(drawDay));
   $("sample").hidden = !isSample;
-  $("undo").disabled = !before;
+  $("undo").disabled = busy || !before;
   $("argue").disabled = busy || !week.dates.some((date) => week.room(date) < 0);
   drawScene();
 }
@@ -102,6 +113,8 @@ function drawDay(date, index) {
   const less = make("button", "", "-");
   const more = make("button", "", "+");
   less.type = more.type = "button";
+  less.disabled = busy || limit <= 0;
+  more.disabled = busy || limit >= 16;
   less.setAttribute("aria-label", `${dayName(date)} can carry an hour less`);
   more.setAttribute("aria-label", `${dayName(date)} can carry an hour more`);
   less.addEventListener("click", () => change(() => week.setLimit(date, limit - 1)));
@@ -124,7 +137,7 @@ function drawBox(box) {
   if (box.name.length > 12) node.style.setProperty("--least", "44px");
   node.append(make("span", "name", box.name), make("span", "hours", h(box.hours)));
   if (box.throws > 1) node.append(make("span", "throws", `thrown ×${box.throws}`));
-  node.setAttribute("aria-label", `${box.name}, ${box.hours} hours${box.fixed ? ", can't move" : `, due ${dayName(box.due)}`}`);
+  node.setAttribute("aria-label", `${box.name}, ${box.hours} ${box.hours === 1 ? "hour" : "hours"}${box.fixed ? ", can't move" : box.due < week.today ? ", late" : `, due ${dayName(box.due)}`}`);
   node.addEventListener("pointerdown", (event) => startDrag(event, box));
   node.addEventListener("click", () => { if (!node.dataset.dragged) showBox(box.id); });
   return node;
@@ -271,7 +284,7 @@ async function throwBox(id, date) {
 async function argue() {
   $("garden").scrollIntoView({ block: "end", behavior: calmMotion ? "auto" : "smooth" });
   if (busy) return;
-  busy = true;
+  setBusy(true);
   hush();
   draw();
   const start = { data: JSON.stringify(week), isSample };
@@ -290,18 +303,18 @@ async function argue() {
     await wait(500);
   }
   before = start;
-  busy = false;
+  setBusy(false);
   draw();
   const left = week.tooMuch();
   if (left) {
     const crushed = week.dates.reduce((a, b) => (week.room(a) <= week.room(b) ? a : b));
     say(crushed, "We tried. It doesn't fit.");
-    tell(`${left.hours} hours too many, and no argument fixes that. Drop, shrink or ask for more time on: ${left.names.join(", ")}.`);
+    tell(`${left.hours} ${left.hours === 1 ? "hour" : "hours"} too many, and no argument fixes that. Drop, shrink or ask for more time on: ${left.names.join(", ")}.`);
   } else {
     scene.celebrate(5000);
     sound.play("win");
     say(week.today, "See? We only had to talk.");
-    tell(`${deals} ${deals === 1 ? "deal" : "deals"}. All seven are standing, and nobody misses a deadline.`);
+    tell(`${deals} ${deals === 1 ? "deal" : "deals"}. All seven are standing${week.boxes.some((box) => !box.done && box.due < week.today) ? "" : ", and nobody misses a deadline"}.`);
   }
 }
 
@@ -362,8 +375,8 @@ function showBox(id) {
   $("box-name").textContent = box.name;
   $("box-about").textContent = box.fixed
     ? `${h(box.hours)}, bolted to ${dayName(box.date)}.`
-    : `${h(box.hours)}, due ${dayName(box.due)}.${box.throws ? ` You've put it off ${box.throws === 1 ? "once" : `${box.throws} times`}.` : ""}`;
-  $("box-move").hidden = box.fixed;
+    : `${h(box.hours)}, ${box.due < week.today ? "already late" : `due ${dayName(box.due)}`}.${box.throws ? ` You've put it off ${box.throws === 1 ? "once" : `${box.throws} times`}.` : ""}`;
+  $("box-move").hidden = box.fixed || box.due < week.today;
   const tomorrow = week.dates[week.dates.indexOf(box.date) + 1];
   $("box-tomorrow").hidden = !tomorrow;
   if (tomorrow) $("box-tomorrow").textContent = `Throw to ${dayName(tomorrow)}`;
@@ -372,7 +385,9 @@ function showBox(id) {
 }
 
 function showAdd() {
+  if (busy) return;
   hush();
+  $("add-form").reset();
   options($("add-date"), week.dates, week.today);
   options($("add-due"), week.dates, week.dates[6]);
   $("add-say").textContent = "";
